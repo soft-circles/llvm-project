@@ -2971,7 +2971,9 @@ static SDValue lowerFP_TO_SINT_STORE(StoreSDNode *SD, SelectionDAG &DAG,
                                      bool SingleFloat) {
   SDValue Val = SD->getValue();
 
-  if (Val.getOpcode() != ISD::FP_TO_SINT ||
+  // A truncating store writes fewer bytes than Val has, so storing the
+  // TruncIntFP result would write past the end of the memory slot.
+  if (Val.getOpcode() != ISD::FP_TO_SINT || SD->isTruncatingStore() ||
       (Val.getValueSizeInBits() > 32 && SingleFloat))
     return SDValue();
 
